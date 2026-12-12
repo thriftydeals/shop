@@ -79,7 +79,7 @@ function contactButtons(title) {
   if (SHOP.facebook) h += `<a class="btn fb" target="_blank" rel="noopener" href="${esc(SHOP.facebook)}">${FB}Facebook</a>`;
   return h;
 }
-const status = p => p.now ? `<span class="st">${p.now} available</span>` : '';
+const status = p => `<span class="st">${p.stock} in stock</span>`;
 let ITEMS = [];
 function render() {
   const q = document.getElementById('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
