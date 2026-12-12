@@ -7,8 +7,8 @@
 <meta name="description" content="Everything Thrifty Deals has in stock, with prices. Message to buy.">
 <meta name="robots" content="noindex">
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e2dc;--accent:#0b7a53;--wa:#1faa53;--fb:#1877f2;--soon:#a15c00}
-@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1f1f1f;--ink:#f2f2f2;--mute:#a3a3a8;--line:#333;--accent:#3ccf91;--soon:#f0a640}}
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e2dc;--accent:#0b7a53;--wa:#1faa53;--fb:#1877f2}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1f1f1f;--ink:#f2f2f2;--mute:#a3a3a8;--line:#333;--accent:#3ccf91}}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:28px 20px 12px;max-width:1200px;margin:0 auto}
@@ -22,21 +22,18 @@ h1{margin:0 0 4px;font-size:clamp(26px,4vw,36px);letter-spacing:-.02em}
 .bar-in{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .bar input{flex:1 1 220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--card);color:var(--ink)}
 .bar select{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink)}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:var(--card);color:var(--ink);padding:10px 12px;font-size:14px;cursor:pointer}
-.seg button.on{background:var(--ink);color:var(--bg)}
 .count{color:var(--mute);font-size:14px;max-width:1200px;margin:0 auto;padding:12px 20px 0}
 main{max-width:1200px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;color:inherit;font:inherit}
 .card:focus-visible{outline:3px solid var(--accent)}
-.ph{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center}
-.ph img{width:100%;height:100%;object-fit:contain}
+.ph{position:relative;width:100%;aspect-ratio:1;flex:none;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .noimg{color:#999;font-size:13px}
 .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
 .t{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;gap:6px}
 .price{font-weight:700;font-size:18px}
-.st{font-size:12px;font-weight:600;color:var(--accent)}.st.soon{color:var(--soon)}
+.st{font-size:12px;font-weight:600;color:var(--accent)}
 dialog{border:0;border-radius:16px;padding:0;max-width:760px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .dl{display:grid;grid-template-columns:1fr 1fr;gap:0}
@@ -57,25 +54,23 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 30px}
 <body>
 <header>
 <h1>Thrifty Deals</h1>
-<p class="sub">Everything I have in stock right now. Tap an item for photos and details, then message me to buy or ask a question.</p>
+<p class="sub">Hi, I'm Ethan, and this is my shop. Everything I have in stock right now. Tap an item for photos and details, then message me to buy or ask a question.</p>
 <div class="contact" id="contact"></div>
 </header>
 <div class="bar"><div class="bar-in">
 <input id="q" type="search" placeholder="Search items…" autocomplete="off" aria-label="Search items">
-<div class="seg" id="seg"><button data-v="all" class="on">All</button><button data-v="now">Available now</button><button data-v="soon">Coming soon</button></div>
-<select id="sort" aria-label="Sort"><option value="">Sort: available first</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="az">Name A–Z</option></select>
+<select id="sort" aria-label="Sort"><option value="">Sort by</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="az">Name A–Z</option></select>
 </div></div>
 <div class="count" id="count"></div>
 <main id="grid"></main>
 <footer id="foot"></footer>
 <dialog id="dlg"></dialog>
 <script>
-const SHOP = {"whatsapp": "447494363510", "facebook": "https://www.facebook.com/share/1KnwCNRA3d/?mibextid=wwXIfr", "show_coming": true};
+const SHOP = {"whatsapp": "447494363510", "facebook": "https://www.facebook.com/share/1KnwCNRA3d/?mibextid=wwXIfr"};
 const WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 const FB = '<svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gbp = v => v == null ? 'Ask' : '£' + (Math.abs(v - Math.round(v)) < .005 ? Math.round(v) : v.toFixed(2));
-const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
 const waLink = text => 'https://wa.me/' + SHOP.whatsapp + '?text=' + encodeURIComponent(text);
 function contactButtons(title) {
   let h = '';
@@ -83,16 +78,12 @@ function contactButtons(title) {
   if (SHOP.facebook) h += `<a class="btn fb" target="_blank" rel="noopener" href="${esc(SHOP.facebook)}">${FB}Facebook</a>`;
   return h;
 }
-function status(p) {
-  if (p.now) return `<span class="st">${p.now} available</span>`;
-  return `<span class="st soon">Coming soon${p.coming_from ? ' · ' + fmtDate(p.coming_from) : ''}</span>`;
-}
-let ITEMS = [], view = 'all';
+const status = p => p.now ? `<span class="st">${p.now} available</span>` : '';
+let ITEMS = [];
 function render() {
   const q = document.getElementById('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const sort = document.getElementById('sort').value;
-  let list = ITEMS.filter(p => (view === 'all' || (view === 'now' ? p.now > 0 : p.now === 0))
-    && q.every(w => (p.title + ' ' + p.brand).toLowerCase().includes(w)));
+  let list = ITEMS.filter(p => q.every(w => (p.title + ' ' + p.brand).toLowerCase().includes(w)));
   if (sort === 'lo') list.sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
   if (sort === 'hi') list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
   if (sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
@@ -105,11 +96,10 @@ function render() {
 function open(id) {
   const p = ITEMS.find(x => x.id === id); if (!p) return;
   const d = document.getElementById('dlg');
-  const more = p.now && p.coming ? `<div class="st soon">${p.coming} more coming${p.coming_from ? ' from ' + fmtDate(p.coming_from) : ''}</div>` : '';
   d.innerHTML = `<div class="dl"><div class="gal"><button class="x" aria-label="Close">×</button>
     ${p.photos[0] ? `<img class="big" referrerpolicy="no-referrer" src="${esc(p.photos[0])}" alt="">` : '<div class="ph"><span class="noimg">No photo</span></div>'}
     ${p.photos.length > 1 ? `<div class="thumbs">${p.photos.map((u, i) => `<img referrerpolicy="no-referrer" class="${i ? '' : 'on'}" src="${esc(u)}" alt="">`).join('')}</div>` : ''}</div>
-    <div class="info"><h2>${esc(p.title)}</h2><div class="row" style="margin:0"><span class="price">${gbp(p.price)}</span>${status(p)}</div>${more}
+    <div class="info"><h2>${esc(p.title)}</h2><div class="row" style="margin:0"><span class="price">${gbp(p.price)}</span>${status(p)}</div>
     ${p.bullets.length ? `<ul>${p.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
     <div class="contact">${contactButtons(p.title)}</div></div></div>`;
   d.querySelector('.x').onclick = () => d.close();
@@ -121,12 +111,9 @@ document.getElementById('dlg').addEventListener('click', e => { if (e.target.id 
 document.getElementById('grid').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) open(c.dataset.id); });
 document.getElementById('q').addEventListener('input', render);
 document.getElementById('sort').addEventListener('change', render);
-document.getElementById('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  view = b.dataset.v; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); render(); });
 document.getElementById('contact').innerHTML = contactButtons('');
 fetch('stock.json?v=' + Date.now()).then(r => r.json()).then(data => {
   ITEMS = data.items || [];
-  if (!SHOP.show_coming) { ITEMS = ITEMS.filter(p => p.now > 0); document.getElementById('seg').style.display = 'none'; }
   const when = data.updated ? new Date(data.updated) : null;
   document.getElementById('foot').textContent = when ? 'Updated ' + when.toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. Prices and stock can change, so message me to check.' : '';
   render();
