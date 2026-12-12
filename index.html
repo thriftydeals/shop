@@ -48,6 +48,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .info ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px;max-height:240px;overflow:auto}
 .x{position:absolute;top:8px;right:8px;border:0;background:rgba(0,0,0,.6);color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 30px}
+.sec{grid-column:1/-1;margin:8px 0 0;font-size:20px}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px}
 </style>
 </head>
@@ -88,10 +89,12 @@ function render() {
   if (sort === 'hi') list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
   if (sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
   document.getElementById('count').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
-  document.getElementById('grid').innerHTML = list.length ? list.map(p => `<button class="card" data-id="${p.id}">
+  const card = p => `<button class="card" data-id="${p.id}">
     <div class="ph">${p.photos[0] ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.photos[0])}" alt="">` : '<span class="noimg">No photo</span>'}</div>
-    <div class="body"><div class="t">${esc(p.title)}</div><div class="row"><span class="price">${gbp(p.price)}</span>${status(p)}</div></div></button>`).join('')
-    : '<div class="empty">Nothing matches that search.</div>';
+    <div class="body"><div class="t">${esc(p.title)}</div><div class="row"><span class="price">${gbp(p.price)}</span>${status(p)}</div></div></button>`;
+  const top = q.length || sort ? [] : list.filter(p => p.featured), rest = top.length ? list.filter(p => !p.featured) : list;
+  document.getElementById('grid').innerHTML = !list.length ? '<div class="empty">Nothing matches that search.</div>'
+    : (top.length ? '<h2 class="sec">Featured</h2>' + top.map(card).join('') + (rest.length ? '<h2 class="sec">More items</h2>' : '') : '') + rest.map(card).join('');
 }
 function open(id) {
   const p = ITEMS.find(x => x.id === id); if (!p) return;
